@@ -51,37 +51,40 @@ function App() {
     filter.Q.value = 0.7;
     const gain = context.createGain();
     gain.gain.value = 0.0001;
-    gain.gain.exponentialRampToValueAtTime(0.32, context.currentTime + 1.2);
+    gain.gain.exponentialRampToValueAtTime(0.42, context.currentTime + 1.2);
     gain.connect(filter).connect(context.destination);
 
-    const chords = [
-      [196, 246.94, 293.66],
-      [174.61, 220, 261.63],
-      [146.83, 220, 293.66],
-      [164.81, 246.94, 329.63],
-    ];
-    let noteIndex = 0;
-    const playNote = () => {
+    const voices = [130.81, 196, 261.63].map((frequency, index) => {
+      const oscillator = context.createOscillator();
       const noteGain = context.createGain();
-      noteGain.gain.setValueAtTime(0.0001, context.currentTime);
-      noteGain.gain.exponentialRampToValueAtTime(0.18, context.currentTime + 0.7);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 4.8);
+      oscillator.type = index === 0 ? "triangle" : "sine";
+      oscillator.frequency.value = frequency;
+      oscillator.detune.value = index * 4;
+      noteGain.gain.value = index === 0 ? 0.22 : 0.13;
+      oscillator.connect(noteGain).connect(gain);
+      oscillator.start();
+      return oscillator;
+    });
 
-      chords[noteIndex % chords.length].forEach((frequency, index) => {
-        const oscillator = context.createOscillator();
-        oscillator.type = index === 0 ? "triangle" : "sine";
-        oscillator.frequency.value = frequency;
-        oscillator.detune.value = index * 3;
-        oscillator.connect(noteGain).connect(gain);
-        oscillator.start();
-        oscillator.stop(context.currentTime + 5);
-      });
-      noteIndex += 1;
+    const melodyNotes = [392, 329.63, 293.66, 329.63, 440, 392];
+    let melodyIndex = 0;
+    const playMelodyNote = () => {
+      const oscillator = context.createOscillator();
+      const noteGain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = melodyNotes[melodyIndex % melodyNotes.length];
+      noteGain.gain.setValueAtTime(0.0001, context.currentTime);
+      noteGain.gain.exponentialRampToValueAtTime(0.16, context.currentTime + 0.08);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 1.4);
+      oscillator.connect(noteGain).connect(gain);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 1.5);
+      melodyIndex += 1;
     };
 
-    playNote();
-    const timer = window.setInterval(playNote, 4600);
-    musicRef.current = { context, gain, filter, timer };
+    playMelodyNote();
+    const timer = window.setInterval(playMelodyNote, 1500);
+    musicRef.current = { context, gain, filter, voices, timer };
     setIsMusicOn(true);
   };
 
@@ -90,6 +93,7 @@ function App() {
     if (!musicRef.current) return;
 
     window.clearInterval(musicRef.current.timer);
+    musicRef.current.voices.forEach((voice) => voice.stop());
     musicRef.current.gain.gain.exponentialRampToValueAtTime(
       0.0001,
       musicRef.current.context.currentTime + 0.4,
