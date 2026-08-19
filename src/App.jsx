@@ -309,8 +309,8 @@ function App() {
               }}
             >
               {isMusicOn
-                ? "🔊 MUSIC ON"
-                : "🔇 MUSIC OFF"}
+                ? "MUSIC ON"
+                : "MUSIC OFF"}
             </button>
 
             {/* ENTER PC */}
