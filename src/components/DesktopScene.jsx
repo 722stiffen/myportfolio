@@ -1153,6 +1153,251 @@ function Exhibit({
    MUSEUM ROOM
 ========================================================= */
 
+function CpuDisplay() {
+  const chipRef = useRef();
+  const ringRef = useRef();
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (chipRef.current) {
+      chipRef.current.rotation.y = t * 0.5;
+      // Float within the glass case (case center ~ y=1.75)
+      chipRef.current.position.y = 1.75 + Math.sin(t * 1.2) * 0.1;
+    }
+    if (ringRef.current) {
+      ringRef.current.rotation.z = t * 1.1;
+      ringRef.current.position.y = 1.75 + Math.sin(t * 1.2) * 0.1;
+    }
+  });
+
+  // Centered on the museum floor (floor top ~ y=-3.0)
+  return (
+    <group position={[26, -3, 0]}>
+      {/* Marble-style pedestal base */}
+      <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[1.05, 1.25, 0.6, 48]} />
+        <meshStandardMaterial
+          color="#0e131a"
+          metalness={0.4}
+          roughness={0.25}
+        />
+      </mesh>
+
+      {/* Gold trim band on the pedestal */}
+      <mesh position={[0, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.0, 0.03, 20, 64]} />
+        <meshStandardMaterial
+          color="#e9c46a"
+          emissive="#b8860b"
+          emissiveIntensity={1.4}
+          metalness={0.95}
+          roughness={0.18}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Polished pedestal top plate */}
+      <mesh position={[0, 0.66, 0]} castShadow>
+        <cylinderGeometry args={[0.98, 0.98, 0.1, 48]} />
+        <meshStandardMaterial
+          color="#111a24"
+          metalness={0.85}
+          roughness={0.12}
+        />
+      </mesh>
+
+      {/* Glowing retro 90s CPU (floating inside the glass, rotating) */}
+      <group ref={chipRef} position={[0, 1.75, 0]}>
+        {/* Ceramic chip body */}
+        <mesh castShadow>
+          <boxGeometry args={[0.85, 0.13, 0.85]} />
+          <meshStandardMaterial
+            color="#241d14"
+            emissive="#3a2a12"
+            emissiveIntensity={0.5}
+            metalness={0.35}
+            roughness={0.45}
+          />
+        </mesh>
+
+        {/* Gold heat-spreader / die window on top */}
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.46, 0.03, 0.46]} />
+          <meshStandardMaterial
+            color="#ffd66b"
+            emissive="#ffb020"
+            emissiveIntensity={2.2}
+            metalness={0.95}
+            roughness={0.15}
+            toneMapped={false}
+          />
+        </mesh>
+
+        {/* Glowing core */}
+        <mesh position={[0, 0.11, 0]}>
+          <boxGeometry args={[0.2, 0.02, 0.2]} />
+          <meshStandardMaterial
+            color="#7dd3fc"
+            emissive="#38bdf8"
+            emissiveIntensity={5}
+            toneMapped={false}
+          />
+        </mesh>
+
+        {/* Gold pins on all four sides (PGA style) */}
+        {["x", "z"].map((axis) =>
+          [-1, 1].map((dir) => (
+            <group key={`${axis}${dir}`}>
+              {Array.from({ length: 8 }).map((_, i) => {
+                const offset = -0.35 + i * 0.1;
+                const px = axis === "x" ? dir * 0.46 : offset;
+                const pz = axis === "z" ? dir * 0.46 : offset;
+                return (
+                  <mesh
+                    key={i}
+                    position={[px, -0.11, pz]}
+                    castShadow
+                  >
+                    <cylinderGeometry args={[0.016, 0.016, 0.13, 8]} />
+                    <meshStandardMaterial
+                      color="#e9c46a"
+                      emissive="#b8860b"
+                      emissiveIntensity={1.2}
+                      metalness={0.95}
+                      roughness={0.2}
+                    />
+                  </mesh>
+                );
+              })}
+            </group>
+          ))
+        )}
+      </group>
+
+      {/* Orbiting energy ring around the chip */}
+      <mesh ref={ringRef} position={[0, 1.75, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.68, 0.015, 12, 48]} />
+        <meshStandardMaterial
+          color="#a855f7"
+          emissive="#a855f7"
+          emissiveIntensity={3}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Glass protection case (sits on the pedestal, encloses the CPU) */}
+      <mesh position={[0, 1.75, 0]}>
+        <boxGeometry args={[1.5, 2.1, 1.5]} />
+        <meshPhysicalMaterial
+          color="#cdeeff"
+          transparent
+          opacity={0.1}
+          transmission={0.95}
+          thickness={0.5}
+          roughness={0.02}
+          metalness={0}
+          ior={1.45}
+          clearcoat={1}
+          clearcoatRoughness={0.05}
+        />
+      </mesh>
+
+      {/* Slim brass edge frame (vertical rails) */}
+      {[
+        [0.75, 0.75],
+        [-0.75, 0.75],
+        [0.75, -0.75],
+        [-0.75, -0.75],
+      ].map(([x, z], i) => (
+        <mesh key={i} position={[x, 1.75, z]}>
+          <boxGeometry args={[0.04, 2.1, 0.04]} />
+          <meshStandardMaterial
+            color="#e9c46a"
+            emissive="#8a6d1f"
+            emissiveIntensity={0.8}
+            metalness={0.95}
+            roughness={0.2}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+
+      {/* Brass base rim of the glass case */}
+      <mesh position={[0, 0.73, 0]}>
+        <boxGeometry args={[1.56, 0.06, 1.56]} />
+        <meshStandardMaterial
+          color="#e9c46a"
+          emissive="#8a6d1f"
+          emissiveIntensity={0.8}
+          metalness={0.95}
+          roughness={0.2}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Elegant brass top cap */}
+      <mesh position={[0, 2.83, 0]}>
+        <boxGeometry args={[1.6, 0.08, 1.6]} />
+        <meshStandardMaterial
+          color="#e9c46a"
+          emissive="#8a6d1f"
+          emissiveIntensity={1}
+          metalness={0.95}
+          roughness={0.2}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Finial on top */}
+      <mesh position={[0, 2.95, 0]}>
+        <sphereGeometry args={[0.08, 20, 20]} />
+        <meshStandardMaterial
+          color="#ffd66b"
+          emissive="#ffb020"
+          emissiveIntensity={1.6}
+          metalness={0.95}
+          roughness={0.15}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Plaque */}
+      <Text
+        position={[0, 0.4, 1.28]}
+        rotation={[-Math.PI / 2.6, 0, 0]}
+        fontSize={0.15}
+        color="#0a1122"
+        outlineWidth={0.012}
+        outlineColor="#e9c46a"
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.08}
+      >
+        RETRO CPU — c. 1995
+      </Text>
+
+      {/* Spotlight from above */}
+      <spotLight
+        position={[0, 4.8, 0]}
+        angle={0.45}
+        penumbra={0.7}
+        color="#fff4e0"
+        intensity={34}
+        distance={10}
+        castShadow
+      />
+
+      {/* Inner glow light on the chip */}
+      <pointLight
+        position={[0, 1.75, 0]}
+        color="#38bdf8"
+        intensity={5}
+        distance={3}
+      />
+    </group>
+  );
+}
+
 function MuseumRoom() {
   return (
     <group>
@@ -1237,7 +1482,7 @@ function MuseumRoom() {
           anchorY="middle"
           letterSpacing={0.1}
         >
-          STIFFEN / DEVELOPMENT STACK
+          STIFFEN KHRYSTOFFER VINCENT DE CASTRO
         </Text>
       </group>
 
@@ -1262,6 +1507,9 @@ function MuseumRoom() {
         type="js"
         position={[30.4, 0.4, -3.78]}
       />
+
+      {/* Centerpiece: glass-protected glowing 90s CPU */}
+      <CpuDisplay />
 
       {/* Museum lights */}
       <pointLight
@@ -1426,6 +1674,76 @@ export default function DesktopScene({
         maxPolarAngle={Math.PI / 2}
       />
     </Canvas>
+
+    {/* Room navigation button (matches the ENTER PC control style) */}
+    <div
+      style={{
+        position: "fixed",
+        bottom: "clamp(1rem, 3vw, 2rem)",
+        left: "clamp(1rem, 3vw, 2rem)",
+        zIndex: 30,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: "0.5rem",
+        fontFamily: '"Courier New", monospace',
+      }}
+    >
+      <button
+        type="button"
+        title={
+          view === "museum"
+            ? "Return to the office"
+            : "Enter the tech museum"
+        }
+        aria-label={
+          view === "museum"
+            ? "Return to the office"
+            : "Enter the tech museum"
+        }
+        onClick={
+          view === "museum" ? goToDesktop : goToMuseum
+        }
+        disabled={loading}
+        style={{
+          border:
+            view === "museum"
+              ? "1px solid #38bdf8"
+              : "1px solid #a855f7",
+          borderRadius: "6px",
+          padding: "0.7rem 1rem",
+          background: "rgba(7, 16, 24, 0.9)",
+          color:
+            view === "museum" ? "#a5f3fc" : "#e9d5ff",
+          boxShadow:
+            view === "museum"
+              ? "0 0 18px rgba(34, 211, 238, 0.25)"
+              : "0 0 18px rgba(168, 85, 247, 0.25)",
+          cursor: loading ? "wait" : "pointer",
+          opacity: loading ? 0.6 : 1,
+          font: "inherit",
+          fontWeight: 700,
+          letterSpacing: "0.08em",
+        }}
+      >
+        {view === "museum" ? "ENTER OFFICE" : "ENTER MUSEUM"}
+      </button>
+
+      <span
+        style={{
+          padding: "0.3rem 0.5rem",
+          borderRadius: "4px",
+          background: "rgba(7, 16, 24, 0.72)",
+          color: "#d1d5db",
+          fontSize: "0.7rem",
+          textAlign: "left",
+        }}
+      >
+        {view === "museum"
+          ? "Or click the office door"
+          : "Or click the door to explore"}
+      </span>
+    </div>
 
     {loading && (
       <LoadingScreen progress={loadProgress} />
