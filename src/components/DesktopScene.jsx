@@ -278,35 +278,35 @@ function Room() {
     <>
       <mesh position={[0, -3.1, 0]} receiveShadow>
         <boxGeometry args={[22, 0.2, 18]} />
-        <meshStandardMaterial color="#c9c2b8" roughness={0.8} />
+        <meshStandardMaterial color="#313844" roughness={0.85} />
       </mesh>
       <mesh position={[0, 1, -4]} receiveShadow>
         <boxGeometry args={[22, 8, 0.2]} />
-        <meshStandardMaterial color="#e7e1d8" roughness={0.9} />
+        <meshStandardMaterial color="#182333" roughness={0.92} />
       </mesh>
 
       {/* Office wall trim and panel seams */}
       <mesh position={[0, -2.35, -3.86]} receiveShadow>
         <boxGeometry args={[22, 0.18, 0.12]} />
-        <meshStandardMaterial color="#b4aa9e" roughness={0.8} />
+        <meshStandardMaterial color="#3f4b5c" roughness={0.8} />
       </mesh>
       {[-3, 0, 3].map((x) => (
         <mesh key={x} position={[x, 1, -3.86]} receiveShadow>
           <boxGeometry args={[0.06, 6.7, 0.08]} />
-          <meshStandardMaterial color="#d0c8be" roughness={0.85} />
+          <meshStandardMaterial color="#344155" roughness={0.85} />
         </mesh>
       ))}
       <mesh position={[-10.9, 1, 0]} receiveShadow>
         <boxGeometry args={[0.2, 8, 18]} />
-        <meshStandardMaterial color="#ddd5cb" roughness={0.9} />
+        <meshStandardMaterial color="#202a3a" roughness={0.9} />
       </mesh>
       <mesh position={[10.9, 1, 0]} receiveShadow>
         <boxGeometry args={[0.2, 8, 18]} />
-        <meshStandardMaterial color="#ddd5cb" roughness={0.9} />
+        <meshStandardMaterial color="#202a3a" roughness={0.9} />
       </mesh>
       <mesh position={[0, 5, 0]} receiveShadow>
         <boxGeometry args={[22, 0.2, 18]} />
-        <meshStandardMaterial color="#f3efe9" roughness={0.9} />
+        <meshStandardMaterial color="#101722" roughness={0.95} />
       </mesh>
 
       <Plant />

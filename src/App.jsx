@@ -1,16 +1,127 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DesktopScene from "./components/DesktopScene";
 
 function App() {
   const [showTerminal, setShowTerminal] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(0);
+
+  useEffect(() => {
+    const progressTimer = window.setInterval(() => {
+      setLoadProgress((currentProgress) => Math.min(currentProgress + 4, 100));
+    }, 55);
+    const finishTimer = window.setTimeout(() => setIsLoading(false), 1550);
+
+    return () => {
+      window.clearInterval(progressTimer);
+      window.clearTimeout(finishTimer);
+    };
+  }, []);
 
   return (
     <div style={{ width: "100vw", height: "100vh", background: "#050505" }}>
       {showTerminal ? (
         <TerminalView onBack={() => setShowTerminal(false)} />
       ) : (
-        <DesktopScene onMonitorClick={() => setShowTerminal(true)} />
+        <>
+          <DesktopScene onMonitorClick={() => setShowTerminal(true)} />
+          <div
+            style={{
+              position: "fixed",
+              top: "clamp(1rem, 3vw, 2rem)",
+              right: "clamp(1rem, 3vw, 2rem)",
+              zIndex: 10,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: "0.4rem",
+              fontFamily: '"Courier New", monospace',
+            }}
+          >
+            <button
+              type="button"
+              title="Enter the interactive PC terminal"
+              aria-label="Enter the interactive PC terminal"
+              onClick={() => setShowTerminal(true)}
+              style={{
+                border: "1px solid #38bdf8",
+                borderRadius: "6px",
+                padding: "0.7rem 1rem",
+                background: "rgba(7, 16, 24, 0.9)",
+                color: "#a5f3fc",
+                boxShadow: "0 0 18px rgba(34, 211, 238, 0.25)",
+                cursor: "pointer",
+                font: "inherit",
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+              }}
+            >
+              ENTER PC
+            </button>
+            <span
+              style={{
+                padding: "0.3rem 0.5rem",
+                borderRadius: "4px",
+                background: "rgba(7, 16, 24, 0.72)",
+                color: "#d1d5db",
+                fontSize: "0.7rem",
+              }}
+            >
+              Click the monitor to explore
+            </span>
+          </div>
+        </>
       )}
+      {isLoading && <LoadingScreen progress={loadProgress} />}
+    </div>
+  );
+}
+
+function LoadingScreen({ progress }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 20,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#071018",
+        color: "#86efac",
+        fontFamily: '"Courier New", monospace',
+      }}
+    >
+      <div style={{ width: "min(460px, 78vw)" }}>
+        <div style={{ color: "#7dd3fc", marginBottom: "0.6rem" }}>
+          stiffen@linux:~$ boot portfolio
+        </div>
+        <div style={{ color: "#d8f3dc", marginBottom: "1.5rem" }}>
+          INITIALIZING PORTFOLIO
+        </div>
+        <div
+          style={{
+            height: "8px",
+            overflow: "hidden",
+            border: "1px solid #28506b",
+            background: "#0b1620",
+          }}
+        >
+          <div
+            style={{
+              width: `${progress}%`,
+              height: "100%",
+              background: "linear-gradient(90deg, #22d3ee, #a855f7)",
+              transition: "width 55ms linear",
+            }}
+          />
+        </div>
+        <div style={{ marginTop: "0.6rem", color: "#67e8f9" }}>
+          [{String(progress).padStart(3, "0")}%] loading workspace...
+        </div>
+      </div>
     </div>
   );
 }
@@ -21,9 +132,6 @@ function TerminalView({ onBack }) {
   const [commandHistory, setCommandHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [history, setHistory] = useState([
-    "stiffen@linux:~$ NAME",
-    "STIFFEN",
-    "",
     "Type HELP to see available commands.",
   ]);
 
