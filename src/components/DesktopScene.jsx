@@ -66,8 +66,8 @@ ward@linux:~$ █`}
       <pointLight position={[0, 0, 1]} color="#38bdf8" intensity={4} distance={4} />
 
       {/* Stand + base */}
-      <mesh position={[0, -1.2, 0]} castShadow>
-        <boxGeometry args={[0.25, 1, 0.25]} />
+      <mesh position={[0, -1.45, 0]} castShadow>
+        <boxGeometry args={[0.25, 0.5, 0.25]} />
         <meshStandardMaterial color="#222222" />
       </mesh>
       <RoundedBox args={[1.5, 0.12, 0.7]} radius={0.04} position={[0, -1.65, 0]} castShadow>
@@ -105,9 +105,57 @@ function Keyboard() {
 
 function Mouse() {
   return (
-    <RoundedBox args={[0.5, 0.22, 0.8]} radius={0.1} position={[2, -0.72, 0.8]} castShadow>
-      <meshStandardMaterial color="#2a2a2a" roughness={0.4} />
-    </RoundedBox>
+    <group position={[2, -0.72, 0.8]} rotation={[-0.08, 0, 0]}>
+      <RoundedBox args={[0.5, 0.22, 0.8]} radius={0.1} castShadow>
+        <meshStandardMaterial color="#20242a" roughness={0.35} />
+      </RoundedBox>
+      <mesh position={[0, 0.12, 0.02]}>
+        <boxGeometry args={[0.06, 0.025, 0.18]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={2} />
+      </mesh>
+      <mesh position={[0, 0.12, 0.2]}>
+        <boxGeometry args={[0.08, 0.025, 0.12]} />
+        <meshStandardMaterial color="#a855f7" emissive="#7e22ce" emissiveIntensity={1.5} />
+      </mesh>
+    </group>
+  );
+}
+
+function GamingTower() {
+  return (
+    <group position={[-4.2, -1.85, -0.1]}>
+      <RoundedBox args={[1.5, 2.3, 1.55]} radius={0.08} castShadow receiveShadow>
+        <meshStandardMaterial color="#11151b" roughness={0.3} metalness={0.35} />
+      </RoundedBox>
+      <mesh position={[0, 0.05, 0.8]}>
+        <planeGeometry args={[1.18, 1.75]} />
+        <meshStandardMaterial
+          color="#08111d"
+          transparent
+          opacity={0.8}
+          emissive="#102a45"
+          emissiveIntensity={0.8}
+        />
+      </mesh>
+      {[
+        [-0.3, 0.48, "#22d3ee"],
+        [0.3, 0.48, "#a855f7"],
+        [-0.3, -0.42, "#a855f7"],
+        [0.3, -0.42, "#22d3ee"],
+      ].map(([x, y, color], index) => (
+        <group key={index} position={[x, y, 0.84]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.18, 0.035, 12, 24]} />
+            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2} />
+          </mesh>
+          <pointLight color={color} intensity={0.5} distance={1.5} />
+        </group>
+      ))}
+      <mesh position={[0, -0.82, 0.84]}>
+        <boxGeometry args={[0.7, 0.06, 0.03]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={2} />
+      </mesh>
+    </group>
   );
 }
 
@@ -145,17 +193,81 @@ function Plant() {
 
 function WallFrame() {
   return (
-    <group position={[-4.5, 1.5, -3.86]}>
-      <mesh position={[0, 0, -0.04]}>
-        <boxGeometry args={[2.4, 1.6, 0.08]} />
-        <meshStandardMaterial color="#6b4f3a" roughness={0.7} />
+    <group position={[-4.3, 1.7, -3.86]}>
+      <mesh position={[0, 0, -0.04]} castShadow>
+        <boxGeometry args={[3.2, 2, 0.12]} />
+        <meshStandardMaterial color="#111827" roughness={0.25} metalness={0.55} />
       </mesh>
       <mesh position={[0, 0, 0.01]}>
-        <planeGeometry args={[2.05, 1.25]} />
-        <meshStandardMaterial color="#f5efe4" roughness={0.9} />
+        <planeGeometry args={[2.85, 1.65]} />
+        <meshStandardMaterial color="#071522" emissive="#061d32" emissiveIntensity={0.8} />
       </mesh>
-      <Text position={[0, 0, 0.06]} fontSize={0.28} color="#25364a" anchorX="center" anchorY="middle">
+      <mesh position={[0, -0.7, 0.08]}>
+        <boxGeometry args={[2.25, 0.045, 0.03]} />
+        <meshStandardMaterial color="#22d3ee" emissive="#0891b2" emissiveIntensity={2} />
+      </mesh>
+      <mesh position={[-1.42, 0.65, 0.08]}>
+        <boxGeometry args={[0.35, 0.045, 0.03]} />
+        <meshStandardMaterial color="#d946ef" emissive="#a21caf" emissiveIntensity={2} />
+      </mesh>
+      <mesh position={[1.42, -0.65, 0.08]}>
+        <boxGeometry args={[0.35, 0.045, 0.03]} />
+        <meshStandardMaterial color="#d946ef" emissive="#a21caf" emissiveIntensity={2} />
+      </mesh>
+      <Text
+        position={[0, 0.18, 0.09]}
+        fontSize={0.43}
+        color="#e0f2fe"
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.12}
+      >
         STIFFEN
+      </Text>
+      <Text
+        position={[0, -0.34, 0.09]}
+        fontSize={0.12}
+        color="#67e8f9"
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.08}
+      >
+        Web Developer / IT Support
+      </Text>
+      <pointLight position={[0, 0, 0.5]} color="#22d3ee" intensity={1.5} distance={3} />
+    </group>
+  );
+}
+
+function LanguageFrame({ side, language, color, position }) {
+  const isLeft = side === "left";
+
+  return (
+    <group
+      position={[isLeft ? -10.77 : 10.77, position[0], position[1]]}
+      rotation={[0, isLeft ? Math.PI / 2 : -Math.PI / 2, 0]}
+    >
+      <mesh>
+        <boxGeometry args={[2.5, 1.35, 0.12]} />
+        <meshStandardMaterial color="#17212b" roughness={0.35} metalness={0.4} />
+      </mesh>
+      <mesh position={[0, 0, 0.07]}>
+        <planeGeometry args={[2.15, 1.05]} />
+        <meshStandardMaterial color="#09131f" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, -0.42, 0.1]}>
+        <boxGeometry args={[1.55, 0.045, 0.03]} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2} />
+      </mesh>
+      <Text
+        position={[0, 0, 0.1]}
+        fontSize={0.25}
+        color={color}
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.08}
+      >
+        {language}
       </Text>
     </group>
   );
@@ -199,6 +311,14 @@ function Room() {
 
       <Plant />
       <WallFrame />
+      <LanguageFrame side="left" language="LARAVEL" color="#f97316" position={[3, -2.6]} />
+      <LanguageFrame side="left" language="MYSQL" color="#38bdf8" position={[1.35, -2.6]} />
+      <LanguageFrame side="left" language="PHP" color="#a78bfa" position={[3, 0.1]} />
+      <LanguageFrame side="left" language="NODE.JS" color="#84cc16" position={[1.35, 0.1]} />
+      <LanguageFrame side="right" language="HTML" color="#fb923c" position={[3, -2.6]} />
+      <LanguageFrame side="right" language="CSS" color="#60a5fa" position={[1.35, -2.6]} />
+      <LanguageFrame side="right" language="REACT" color="#22d3ee" position={[3, 0.1]} />
+      <LanguageFrame side="right" language="JAVASCRIPT" color="#facc15" position={[1.35, 0.1]} />
 
       {/* Warm office pendant light */}
       <mesh position={[0, 4.7, -1]}>
@@ -234,6 +354,7 @@ export default function DesktopScene() {
       <Monitor />
       <Keyboard />
       <Mouse />
+      <GamingTower />
 
       <OrbitControls
         enablePan={false}
