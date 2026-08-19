@@ -4,8 +4,7 @@ import DesktopScene from "./components/DesktopScene";
 function App() {
   const [showTerminal, setShowTerminal] = useState(false);
   const [isMusicOn, setIsMusicOn] = useState(false);
-  const musicRef = useRef(null);
-  const musicEnabledRef = useRef(false);
+  const youtubePlayerRef = useRef(null);
   const audioContextRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -21,113 +20,15 @@ function App() {
     return audioContextRef.current;
   };
 
-  const startMusic = async () => {
-    musicEnabledRef.current = true;
-    if (musicRef.current) {
-      try {
-        await musicRef.current.context.resume();
-        setIsMusicOn(true);
-      } catch {
-        setIsMusicOn(false);
-      }
-      return;
-    }
-
-    const context = getAudioContext();
-    if (!context) return;
-
-    try {
-      await context.resume();
-    } catch {
-      musicEnabledRef.current = false;
-      return;
-    }
-
-    if (!musicEnabledRef.current || musicRef.current) return;
-
-    const filter = context.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 1150;
-    filter.Q.value = 1.1;
-    const compressor = context.createDynamicsCompressor();
-    compressor.threshold.value = -24;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 8;
-    compressor.attack.value = 0.01;
-    compressor.release.value = 0.25;
-    const gain = context.createGain();
-    gain.gain.value = 0.0001;
-    gain.gain.exponentialRampToValueAtTime(1.15, context.currentTime + 1.2);
-    gain.connect(filter).connect(compressor).connect(context.destination);
-
-    const wobble = context.createOscillator();
-    const wobbleDepth = context.createGain();
-    wobble.frequency.value = 0.18;
-    wobbleDepth.gain.value = 3;
-    wobble.connect(wobbleDepth);
-
-    const voices = [130.81, 196, 261.63].map((frequency, index) => {
-      const oscillator = context.createOscillator();
-      const noteGain = context.createGain();
-      oscillator.type = index === 0 ? "triangle" : "sine";
-      oscillator.frequency.value = frequency;
-      oscillator.detune.value = index * 4;
-      noteGain.gain.value = index === 0 ? 0.58 : 0.38;
-      wobbleDepth.connect(oscillator.detune);
-      oscillator.connect(noteGain).connect(gain);
-      oscillator.start();
-      return oscillator;
-    });
-
-    const melodyNotes = [392, 329.63, 293.66, 329.63, 440, 392];
-    let melodyIndex = 0;
-    const playMelodyNote = () => {
-      const oscillator = context.createOscillator();
-      const noteGain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = melodyNotes[melodyIndex % melodyNotes.length];
-      noteGain.gain.setValueAtTime(0.0001, context.currentTime);
-      noteGain.gain.exponentialRampToValueAtTime(0.34, context.currentTime + 0.08);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 1.4);
-      oscillator.connect(noteGain).connect(gain);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 1.5);
-      melodyIndex += 1;
-    };
-
-    wobble.start();
-    playMelodyNote();
-    const timer = window.setInterval(playMelodyNote, 1500);
-    musicRef.current = { context, gain, filter, voices, wobble, timer };
-    setIsMusicOn(true);
-  };
-
-  const stopMusic = () => {
-    musicEnabledRef.current = false;
-    if (!musicRef.current) return;
-
-    window.clearInterval(musicRef.current.timer);
-    musicRef.current.voices.forEach((voice) => voice.stop());
-    musicRef.current.wobble.stop();
-    musicRef.current.gain.gain.exponentialRampToValueAtTime(
-      0.0001,
-      musicRef.current.context.currentTime + 0.4,
-    );
-    musicRef.current = null;
-    setIsMusicOn(false);
-  };
-
   const toggleMusic = () => {
-    if (musicRef.current?.context.state === "suspended") {
-      startMusic();
-      return;
+    if (isMusicOn && youtubePlayerRef.current?.contentWindow) {
+      youtubePlayerRef.current.contentWindow.postMessage(
+        JSON.stringify({ event: "command", func: "stopVideo", args: [] }),
+        "*",
+      );
     }
 
-    if (musicRef.current) {
-      stopMusic();
-    } else {
-      startMusic();
-    }
+    setIsMusicOn((currentState) => !currentState);
   };
 
   const playTypingSound = async () => {
@@ -202,6 +103,22 @@ function App() {
             >
               {isMusicOn ? "MUSIC ON" : "MUSIC OFF"}
             </button>
+            {isMusicOn && (
+              <iframe
+                ref={youtubePlayerRef}
+                title="Stiffen background music"
+                src="https://www.youtube-nocookie.com/embed/sF80I-TQiW0?autoplay=1&controls=0&enablejsapi=1"
+                allow="autoplay; encrypted-media"
+                style={{
+                  position: "fixed",
+                  width: "1px",
+                  height: "1px",
+                  border: 0,
+                  opacity: 0,
+                  pointerEvents: "none",
+                }}
+              />
+            )}
             <button
               type="button"
               title="Enter the interactive PC terminal"
@@ -291,7 +208,6 @@ function LoadingScreen({ progress }) {
 }
 
 function TerminalView({ onBack, onTypingSound }) {
-  const inputRef = useRef(null);
   const [command, setCommand] = useState("");
   const [commandHistory, setCommandHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
