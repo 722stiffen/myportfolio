@@ -1,0 +1,159 @@
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, RoundedBox, Text } from "@react-three/drei";
+
+function Desk() {
+  return (
+    <group>
+      <mesh position={[0, -1, 0]} castShadow receiveShadow>
+        <boxGeometry args={[7, 0.3, 3.5]} />
+        <meshStandardMaterial color="#2a2a2a" roughness={0.4} />
+      </mesh>
+
+      {[
+        [-2.8, 1.2],
+        [2.8, 1.2],
+        [-2.8, -1.2],
+        [2.8, -1.2],
+      ].map(([x, z], i) => (
+        <mesh key={i} position={[x, -2, z]} castShadow>
+          <boxGeometry args={[0.3, 2, 0.3]} />
+          <meshStandardMaterial color="#1a1a1a" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function Monitor() {
+  return (
+    <group position={[0, 0.3, -0.5]}>
+      {/* Bezel */}
+      <RoundedBox args={[4, 2.4, 0.15]} radius={0.05} castShadow>
+        <meshStandardMaterial color="#0a0a0a" roughness={0.3} />
+      </RoundedBox>
+
+      {/* Glowing screen */}
+      <mesh position={[0, 0, 0.09]}>
+        <planeGeometry args={[3.7, 2.1]} />
+        <meshStandardMaterial
+          color="#0d1117"
+          emissive="#0d1a26"
+          emissiveIntensity={1.5}
+        />
+      </mesh>
+
+      {/* Terminal text */}
+      <Text
+        position={[-1.7, 0.9, 0.1]}
+        fontSize={0.11}
+        color="#4ade80"
+        anchorX="left"
+        anchorY="top"
+        maxWidth={3.5}
+        lineHeight={1.5}
+      >
+        {`ward@linux:~$ neofetch
+
+OS:      Arch Linux x86_64
+Kernel:  6.9.2-arch1-1
+Shell:   zsh
+WM:      Hyprland
+
+ward@linux:~$ █`}
+      </Text>
+
+      {/* Screen glow — lights up the desk and keyboard */}
+      <pointLight position={[0, 0, 1]} color="#38bdf8" intensity={4} distance={4} />
+
+      {/* Stand + base */}
+      <mesh position={[0, -1.5, 0]} castShadow>
+        <boxGeometry args={[0.25, 1, 0.25]} />
+        <meshStandardMaterial color="#222222" />
+      </mesh>
+      <RoundedBox args={[1.5, 0.12, 0.7]} radius={0.04} position={[0, -2, 0]} castShadow>
+        <meshStandardMaterial color="#222222" />
+      </RoundedBox>
+    </group>
+  );
+}
+
+function Keyboard() {
+  return (
+    <group position={[0, -0.75, 0.8]} rotation={[-0.05, 0, 0]}>
+      <RoundedBox args={[3.2, 0.15, 1]} radius={0.04} castShadow receiveShadow>
+        <meshStandardMaterial color="#111111" />
+      </RoundedBox>
+
+      {Array.from({ length: 30 }).map((_, i) => {
+        const row = Math.floor(i / 10);
+        const col = i % 10;
+        return (
+          <RoundedBox
+            key={i}
+            args={[0.2, 0.08, 0.18]}
+            radius={0.02}
+            position={[-1.35 + col * 0.3, 0.12, -0.3 + row * 0.3]}
+            castShadow
+          >
+            <meshStandardMaterial color="#3a3a3a" />
+          </RoundedBox>
+        );
+      })}
+    </group>
+  );
+}
+
+function Mouse() {
+  return (
+    <RoundedBox args={[0.5, 0.22, 0.8]} radius={0.1} position={[2, -0.72, 0.8]} castShadow>
+      <meshStandardMaterial color="#2a2a2a" roughness={0.4} />
+    </RoundedBox>
+  );
+}
+
+function Room() {
+  return (
+    <>
+      <mesh position={[0, -3.1, 0]} receiveShadow>
+        <boxGeometry args={[14, 0.2, 10]} />
+        <meshStandardMaterial color="#0a0a0a" />
+      </mesh>
+      <mesh position={[0, 1, -4]} receiveShadow>
+        <boxGeometry args={[14, 8, 0.2]} />
+        <meshStandardMaterial color="#111111" />
+      </mesh>
+    </>
+  );
+}
+
+export default function DesktopScene() {
+  return (
+    <Canvas shadows camera={{ position: [0, 1.5, 7.5], fov: 45 }}>
+      <ambientLight intensity={0.3} />
+
+      <directionalLight
+        position={[5, 8, 5]}
+        intensity={1}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+      />
+
+      <pointLight position={[-4, 3, 2]} color="#4f46e5" intensity={15} distance={10} />
+      <pointLight position={[4, 2, -2]} color="#06b6d4" intensity={10} distance={8} />
+
+      <Room />
+      <Desk />
+      <Monitor />
+      <Keyboard />
+      <Mouse />
+
+      <OrbitControls
+        enablePan={false}
+        minDistance={4}
+        maxDistance={12}
+        target={[0, 0, 0]}
+        maxPolarAngle={Math.PI / 2.1}
+      />
+    </Canvas>
+  );
+}
