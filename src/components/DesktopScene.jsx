@@ -115,31 +115,66 @@ function Room() {
   return (
     <>
       <mesh position={[0, -3.1, 0]} receiveShadow>
-        <boxGeometry args={[14, 0.2, 10]} />
-        <meshStandardMaterial color="#0a0a0a" />
+        <boxGeometry args={[14, 0.2, 18]} />
+        <meshStandardMaterial color="#c9c2b8" roughness={0.8} />
       </mesh>
       <mesh position={[0, 1, -4]} receiveShadow>
         <boxGeometry args={[14, 8, 0.2]} />
-        <meshStandardMaterial color="#111111" />
+        <meshStandardMaterial color="#e7e1d8" roughness={0.9} />
       </mesh>
+
+      {/* Office wall trim and panel seams */}
+      <mesh position={[0, -2.35, -3.86]} receiveShadow>
+        <boxGeometry args={[14, 0.18, 0.12]} />
+        <meshStandardMaterial color="#b4aa9e" roughness={0.8} />
+      </mesh>
+      {[-3, 0, 3].map((x) => (
+        <mesh key={x} position={[x, 1, -3.86]} receiveShadow>
+          <boxGeometry args={[0.06, 6.7, 0.08]} />
+          <meshStandardMaterial color="#d0c8be" roughness={0.85} />
+        </mesh>
+      ))}
+      <mesh position={[-6.9, 1, 0]} receiveShadow>
+        <boxGeometry args={[0.2, 8, 18]} />
+        <meshStandardMaterial color="#ddd5cb" roughness={0.9} />
+      </mesh>
+      <mesh position={[6.9, 1, 0]} receiveShadow>
+        <boxGeometry args={[0.2, 8, 18]} />
+        <meshStandardMaterial color="#ddd5cb" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 5, 0]} receiveShadow>
+        <boxGeometry args={[14, 0.2, 18]} />
+        <meshStandardMaterial color="#f3efe9" roughness={0.9} />
+      </mesh>
+
+      {/* Warm office pendant light */}
+      <mesh position={[0, 4.7, -1]}>
+        <cylinderGeometry args={[0.08, 0.08, 0.5, 16]} />
+        <meshStandardMaterial color="#8b8175" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 4.35, -1]}>
+        <coneGeometry args={[0.55, 0.3, 32]} />
+        <meshStandardMaterial color="#d9a441" emissive="#6b4510" emissiveIntensity={0.25} />
+      </mesh>
+      <pointLight position={[0, 4.15, -1]} color="#ffd58a" intensity={18} distance={8} />
     </>
   );
 }
 
 export default function DesktopScene() {
   return (
-    <Canvas shadows camera={{ position: [0, 1.5, 7.5], fov: 45 }}>
-      <ambientLight intensity={0.3} />
+    <Canvas shadows camera={{ position: [0, 1.5, 9.5], fov: 45 }}>
+      <ambientLight intensity={1.2} />
 
       <directionalLight
         position={[5, 8, 5]}
-        intensity={1}
+        intensity={2.2}
         castShadow
         shadow-mapSize={[2048, 2048]}
       />
 
-      <pointLight position={[-4, 3, 2]} color="#4f46e5" intensity={15} distance={10} />
-      <pointLight position={[4, 2, -2]} color="#06b6d4" intensity={10} distance={8} />
+      <pointLight position={[-4, 3, 2]} color="#b8c7ff" intensity={8} distance={10} />
+      <pointLight position={[4, 2, -2]} color="#a9e8ff" intensity={6} distance={8} />
 
       <Room />
       <Desk />
@@ -152,6 +187,9 @@ export default function DesktopScene() {
         minDistance={4}
         maxDistance={12}
         target={[0, 0, 0]}
+        minAzimuthAngle={-Math.PI / 5}
+        maxAzimuthAngle={Math.PI / 5}
+        minPolarAngle={Math.PI / 3}
         maxPolarAngle={Math.PI / 2.1}
       />
     </Canvas>
