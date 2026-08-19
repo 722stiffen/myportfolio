@@ -392,7 +392,7 @@ function App() {
 // LOADING SCREEN
 // ======================================================
 
-function LoadingScreen({ progress }) {
+export function LoadingScreen({ progress }) {
   return (
     <div
       role="status"
