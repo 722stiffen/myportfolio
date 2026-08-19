@@ -26,7 +26,7 @@ function Desk() {
 
 function Monitor() {
   return (
-    <group position={[0, 0.3, -0.5]}>
+    <group position={[0, 0.9, -0.5]}>
       {/* Bezel */}
       <RoundedBox args={[4, 2.4, 0.15]} radius={0.05} castShadow>
         <meshStandardMaterial color="#0a0a0a" roughness={0.3} />
@@ -66,11 +66,11 @@ ward@linux:~$ █`}
       <pointLight position={[0, 0, 1]} color="#38bdf8" intensity={4} distance={4} />
 
       {/* Stand + base */}
-      <mesh position={[0, -1.5, 0]} castShadow>
+      <mesh position={[0, -1.2, 0]} castShadow>
         <boxGeometry args={[0.25, 1, 0.25]} />
         <meshStandardMaterial color="#222222" />
       </mesh>
-      <RoundedBox args={[1.5, 0.12, 0.7]} radius={0.04} position={[0, -2, 0]} castShadow>
+      <RoundedBox args={[1.5, 0.12, 0.7]} radius={0.04} position={[0, -1.65, 0]} castShadow>
         <meshStandardMaterial color="#222222" />
       </RoundedBox>
     </group>
@@ -111,21 +111,71 @@ function Mouse() {
   );
 }
 
+function Plant() {
+  return (
+    <group position={[4.5, -2.55, -2.8]}>
+      <mesh castShadow>
+        <cylinderGeometry args={[0.5, 0.38, 0.7, 24]} />
+        <meshStandardMaterial color="#b66f42" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.65, 0]}>
+        <cylinderGeometry args={[0.08, 0.08, 1.5, 12]} />
+        <meshStandardMaterial color="#47734a" roughness={0.9} />
+      </mesh>
+      {[
+        [-0.35, 1.05, 0, 0.15, 0.45, 0.08],
+        [0.35, 1.2, 0, -0.15, 0.45, 0.08],
+        [-0.25, 1.65, 0, 0.2, 0.4, 0.08],
+        [0.28, 1.85, 0, -0.2, 0.42, 0.08],
+      ].map(([x, y, z, rotationX, scaleY, scaleZ], index) => (
+        <mesh
+          key={index}
+          position={[x, y, z]}
+          rotation={[rotationX, 0, x > 0 ? -0.35 : 0.35]}
+          scale={[1, scaleY, scaleZ]}
+          castShadow
+        >
+          <sphereGeometry args={[0.7, 16, 12]} />
+          <meshStandardMaterial color="#4f8a52" roughness={0.8} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function WallFrame() {
+  return (
+    <group position={[-4.5, 1.5, -3.86]}>
+      <mesh position={[0, 0, -0.04]}>
+        <boxGeometry args={[2.4, 1.6, 0.08]} />
+        <meshStandardMaterial color="#6b4f3a" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 0, 0.01]}>
+        <planeGeometry args={[2.05, 1.25]} />
+        <meshStandardMaterial color="#f5efe4" roughness={0.9} />
+      </mesh>
+      <Text position={[0, 0, 0.06]} fontSize={0.28} color="#25364a" anchorX="center" anchorY="middle">
+        STIFFEN
+      </Text>
+    </group>
+  );
+}
+
 function Room() {
   return (
     <>
       <mesh position={[0, -3.1, 0]} receiveShadow>
-        <boxGeometry args={[14, 0.2, 18]} />
+        <boxGeometry args={[22, 0.2, 18]} />
         <meshStandardMaterial color="#c9c2b8" roughness={0.8} />
       </mesh>
       <mesh position={[0, 1, -4]} receiveShadow>
-        <boxGeometry args={[14, 8, 0.2]} />
+        <boxGeometry args={[22, 8, 0.2]} />
         <meshStandardMaterial color="#e7e1d8" roughness={0.9} />
       </mesh>
 
       {/* Office wall trim and panel seams */}
       <mesh position={[0, -2.35, -3.86]} receiveShadow>
-        <boxGeometry args={[14, 0.18, 0.12]} />
+        <boxGeometry args={[22, 0.18, 0.12]} />
         <meshStandardMaterial color="#b4aa9e" roughness={0.8} />
       </mesh>
       {[-3, 0, 3].map((x) => (
@@ -134,18 +184,21 @@ function Room() {
           <meshStandardMaterial color="#d0c8be" roughness={0.85} />
         </mesh>
       ))}
-      <mesh position={[-6.9, 1, 0]} receiveShadow>
+      <mesh position={[-10.9, 1, 0]} receiveShadow>
         <boxGeometry args={[0.2, 8, 18]} />
         <meshStandardMaterial color="#ddd5cb" roughness={0.9} />
       </mesh>
-      <mesh position={[6.9, 1, 0]} receiveShadow>
+      <mesh position={[10.9, 1, 0]} receiveShadow>
         <boxGeometry args={[0.2, 8, 18]} />
         <meshStandardMaterial color="#ddd5cb" roughness={0.9} />
       </mesh>
       <mesh position={[0, 5, 0]} receiveShadow>
-        <boxGeometry args={[14, 0.2, 18]} />
+        <boxGeometry args={[22, 0.2, 18]} />
         <meshStandardMaterial color="#f3efe9" roughness={0.9} />
       </mesh>
+
+      <Plant />
+      <WallFrame />
 
       {/* Warm office pendant light */}
       <mesh position={[0, 4.7, -1]}>
@@ -189,8 +242,8 @@ export default function DesktopScene() {
         target={[0, 0, 0]}
         minAzimuthAngle={-Math.PI / 5}
         maxAzimuthAngle={Math.PI / 5}
-        minPolarAngle={Math.PI / 3}
-        maxPolarAngle={Math.PI / 2.1}
+        minPolarAngle={Math.PI / 2.05}
+        maxPolarAngle={Math.PI / 2}
       />
     </Canvas>
   );
