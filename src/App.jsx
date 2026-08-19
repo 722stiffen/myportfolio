@@ -47,12 +47,24 @@ function App() {
 
     const filter = context.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = 1500;
-    filter.Q.value = 0.7;
+    filter.frequency.value = 1150;
+    filter.Q.value = 1.1;
+    const compressor = context.createDynamicsCompressor();
+    compressor.threshold.value = -24;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 8;
+    compressor.attack.value = 0.01;
+    compressor.release.value = 0.25;
     const gain = context.createGain();
     gain.gain.value = 0.0001;
-    gain.gain.exponentialRampToValueAtTime(0.42, context.currentTime + 1.2);
-    gain.connect(filter).connect(context.destination);
+    gain.gain.exponentialRampToValueAtTime(1.15, context.currentTime + 1.2);
+    gain.connect(filter).connect(compressor).connect(context.destination);
+
+    const wobble = context.createOscillator();
+    const wobbleDepth = context.createGain();
+    wobble.frequency.value = 0.18;
+    wobbleDepth.gain.value = 3;
+    wobble.connect(wobbleDepth);
 
     const voices = [130.81, 196, 261.63].map((frequency, index) => {
       const oscillator = context.createOscillator();
@@ -60,7 +72,8 @@ function App() {
       oscillator.type = index === 0 ? "triangle" : "sine";
       oscillator.frequency.value = frequency;
       oscillator.detune.value = index * 4;
-      noteGain.gain.value = index === 0 ? 0.22 : 0.13;
+      noteGain.gain.value = index === 0 ? 0.58 : 0.38;
+      wobbleDepth.connect(oscillator.detune);
       oscillator.connect(noteGain).connect(gain);
       oscillator.start();
       return oscillator;
@@ -74,7 +87,7 @@ function App() {
       oscillator.type = "sine";
       oscillator.frequency.value = melodyNotes[melodyIndex % melodyNotes.length];
       noteGain.gain.setValueAtTime(0.0001, context.currentTime);
-      noteGain.gain.exponentialRampToValueAtTime(0.16, context.currentTime + 0.08);
+      noteGain.gain.exponentialRampToValueAtTime(0.34, context.currentTime + 0.08);
       noteGain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 1.4);
       oscillator.connect(noteGain).connect(gain);
       oscillator.start();
@@ -82,9 +95,10 @@ function App() {
       melodyIndex += 1;
     };
 
+    wobble.start();
     playMelodyNote();
     const timer = window.setInterval(playMelodyNote, 1500);
-    musicRef.current = { context, gain, filter, voices, timer };
+    musicRef.current = { context, gain, filter, voices, wobble, timer };
     setIsMusicOn(true);
   };
 
@@ -94,6 +108,7 @@ function App() {
 
     window.clearInterval(musicRef.current.timer);
     musicRef.current.voices.forEach((voice) => voice.stop());
+    musicRef.current.wobble.stop();
     musicRef.current.gain.gain.exponentialRampToValueAtTime(
       0.0001,
       musicRef.current.context.currentTime + 0.4,
@@ -130,7 +145,7 @@ function App() {
     oscillator.type = "triangle";
     oscillator.frequency.value = 760 + Math.random() * 180;
     gain.gain.setValueAtTime(0.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.13, context.currentTime + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.22, context.currentTime + 0.003);
     gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.09);
     oscillator.connect(gain).connect(context.destination);
     oscillator.start();
@@ -423,11 +438,8 @@ function TerminalView({ onBack, onTypingSound }) {
               ref={inputRef}
               value={command}
               onChange={(event) => setCommand(event.target.value)}
+              onInput={onTypingSound}
               onKeyDown={(event) => {
-                if (event.key.length === 1 || event.key === "Enter") {
-                  onTypingSound();
-                }
-
                 if (event.ctrlKey && ["c", "l"].includes(event.key.toLowerCase())) {
                   event.preventDefault();
                   setHistory([]);
