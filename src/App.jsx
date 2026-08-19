@@ -3,8 +3,117 @@ import DesktopScene from "./components/DesktopScene";
 
 function App() {
   const [showTerminal, setShowTerminal] = useState(false);
+  const [isMusicOn, setIsMusicOn] = useState(false);
+  const musicRef = useRef(null);
+  const musicEnabledRef = useRef(false);
+  const audioContextRef = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
+
+  const getAudioContext = () => {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return null;
+
+    if (!audioContextRef.current || audioContextRef.current.state === "closed") {
+      audioContextRef.current = new AudioContext();
+    }
+
+    return audioContextRef.current;
+  };
+
+  const startMusic = async () => {
+    musicEnabledRef.current = true;
+    if (musicRef.current) {
+      try {
+        await musicRef.current.context.resume();
+        setIsMusicOn(true);
+      } catch {
+        setIsMusicOn(false);
+      }
+      return;
+    }
+
+    const context = getAudioContext();
+    if (!context) return;
+
+    try {
+      await context.resume();
+    } catch {
+      musicEnabledRef.current = false;
+      return;
+    }
+
+    if (!musicEnabledRef.current || musicRef.current) return;
+
+    const gain = context.createGain();
+    gain.gain.value = 0.0001;
+    gain.gain.exponentialRampToValueAtTime(0.12, context.currentTime + 1);
+    gain.connect(context.destination);
+
+    const notes = [220, 261.63, 329.63, 293.66, 246.94, 329.63, 392];
+    let noteIndex = 0;
+    const playNote = () => {
+      const oscillator = context.createOscillator();
+      const noteGain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = notes[noteIndex % notes.length];
+      noteGain.gain.setValueAtTime(0.0001, context.currentTime);
+      noteGain.gain.exponentialRampToValueAtTime(0.28, context.currentTime + 0.5);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 2.8);
+      oscillator.connect(noteGain).connect(gain);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 3);
+      noteIndex += 1;
+    };
+
+    playNote();
+    const timer = window.setInterval(playNote, 2600);
+    musicRef.current = { context, gain, timer };
+    setIsMusicOn(true);
+  };
+
+  const stopMusic = () => {
+    musicEnabledRef.current = false;
+    if (!musicRef.current) return;
+
+    window.clearInterval(musicRef.current.timer);
+    musicRef.current.gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      musicRef.current.context.currentTime + 0.4,
+    );
+    musicRef.current = null;
+    setIsMusicOn(false);
+  };
+
+  const toggleMusic = () => {
+    if (musicRef.current?.context.state === "suspended") {
+      startMusic();
+      return;
+    }
+
+    if (musicRef.current) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  };
+
+  const playTypingSound = () => {
+    const context = getAudioContext();
+    if (!context) return;
+
+    context.resume().catch(() => {});
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "square";
+    oscillator.frequency.value = 520 + Math.random() * 100;
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.035, context.currentTime + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.045);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + 0.05);
+  };
 
   useEffect(() => {
     const progressTimer = window.setInterval(() => {
@@ -21,7 +130,7 @@ function App() {
   return (
     <div style={{ width: "100vw", height: "100vh", background: "#050505" }}>
       {showTerminal ? (
-        <TerminalView onBack={() => setShowTerminal(false)} />
+        <TerminalView onBack={() => setShowTerminal(false)} onTypingSound={playTypingSound} />
       ) : (
         <>
           <DesktopScene onMonitorClick={() => setShowTerminal(true)} />
@@ -30,7 +139,7 @@ function App() {
               position: "fixed",
               top: "clamp(1rem, 3vw, 2rem)",
               right: "clamp(1rem, 3vw, 2rem)",
-              zIndex: 10,
+              zIndex: 30,
               display: "flex",
               flexDirection: "column",
               alignItems: "flex-end",
@@ -38,6 +147,24 @@ function App() {
               fontFamily: '"Courier New", monospace',
             }}
           >
+            <button
+              type="button"
+              title="Toggle relaxing ambient music"
+              aria-label="Toggle relaxing ambient music"
+              onClick={toggleMusic}
+              style={{
+                border: "1px solid #a855f7",
+                borderRadius: "6px",
+                padding: "0.55rem 0.8rem",
+                background: "rgba(7, 16, 24, 0.9)",
+                color: "#e9d5ff",
+                cursor: "pointer",
+                font: "inherit",
+                letterSpacing: "0.06em",
+              }}
+            >
+              {isMusicOn ? "MUSIC ON" : "MUSIC OFF"}
+            </button>
             <button
               type="button"
               title="Enter the interactive PC terminal"
@@ -126,7 +253,7 @@ function LoadingScreen({ progress }) {
   );
 }
 
-function TerminalView({ onBack }) {
+function TerminalView({ onBack, onTypingSound }) {
   const inputRef = useRef(null);
   const [command, setCommand] = useState("");
   const [commandHistory, setCommandHistory] = useState([]);
@@ -275,6 +402,10 @@ function TerminalView({ onBack }) {
               value={command}
               onChange={(event) => setCommand(event.target.value)}
               onKeyDown={(event) => {
+                if (event.key.length === 1 || event.key === "Enter") {
+                  onTypingSound();
+                }
+
                 if (event.ctrlKey && ["c", "l"].includes(event.key.toLowerCase())) {
                   event.preventDefault();
                   setHistory([]);

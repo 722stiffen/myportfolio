@@ -336,7 +336,7 @@ function Room() {
 
 export default function DesktopScene({ onMonitorClick }) {
   return (
-    <Canvas shadows camera={{ position: [0, 1.5, 9.5], fov: 45 }}>
+    <Canvas shadows="percentage" camera={{ position: [0, 1.5, 9.5], fov: 45 }}>
       <ambientLight intensity={1.2} />
 
       <directionalLight
