@@ -24,9 +24,9 @@ function Desk() {
   );
 }
 
-function Monitor() {
+function Monitor({ onClick }) {
   return (
-    <group position={[0, 0.9, -0.5]}>
+    <group position={[0, 0.9, -0.5]} onClick={onClick}>
       {/* Bezel */}
       <RoundedBox args={[4, 2.4, 0.15]} radius={0.05} castShadow>
         <meshStandardMaterial color="#0a0a0a" roughness={0.3} />
@@ -52,14 +52,14 @@ function Monitor() {
         maxWidth={3.5}
         lineHeight={1.5}
       >
-        {`ward@linux:~$ neofetch
+        {`stiffen@linux:~$ neofetch
 
 OS:      Arch Linux x86_64
 Kernel:  6.9.2-arch1-1
 Shell:   zsh
 WM:      Hyprland
 
-ward@linux:~$ █`}
+stiffen@linux:~$ █`}
       </Text>
 
       {/* Screen glow — lights up the desk and keyboard */}
@@ -334,7 +334,7 @@ function Room() {
   );
 }
 
-export default function DesktopScene() {
+export default function DesktopScene({ onMonitorClick }) {
   return (
     <Canvas shadows camera={{ position: [0, 1.5, 9.5], fov: 45 }}>
       <ambientLight intensity={1.2} />
@@ -351,7 +351,7 @@ export default function DesktopScene() {
 
       <Room />
       <Desk />
-      <Monitor />
+      <Monitor onClick={onMonitorClick} />
       <Keyboard />
       <Mouse />
       <GamingTower />
