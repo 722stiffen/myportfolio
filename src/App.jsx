@@ -640,6 +640,16 @@ function TerminalView({
               "Type HELP to see available commands.",
             ];
 
+      // Trigger the actual PDF download when RESUME runs.
+      if (normalizedCommand === "RESUME") {
+        const link = document.createElement("a");
+        link.href = "/resume.pdf";
+        link.download = "Stiffen-De-Castro-Resume.pdf";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
       setHistory(
         (currentHistory) => [
           ...currentHistory,
