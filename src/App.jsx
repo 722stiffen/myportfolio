@@ -517,13 +517,25 @@ function TerminalView({
 
     const responses = {
       NAME: [
-        "Stiffen Khrystoffer Vincent De Castro",
+        "┌─────────────────────────────────────────────┐",
+        "│  $ echo $USER                               │",
+        "└─────────────────────────────────────────────┘",
+        "",
+        "  Stiffen Khrystoffer Vincent De Castro",
+        "",
+        "  ● uid=1000  role=developer  shell=/bin/bash",
       ],
 
       ABOUT: [
-        "I'm Stiffen Khrystoffer Vincent De Castro, an Information Technology graduate",
-        "with a passion for web development and IT support.",
-        "I build reliable, user-friendly solutions and enjoy learning new technologies.",
+        "┌─────────────────────────────────────────────┐",
+        "│  $ whoami                                   │",
+        "└─────────────────────────────────────────────┘",
+        "",
+        "  Information Technology graduate",
+        "",
+        "  > Passionate about web development and IT support.",
+        "  > I build reliable, user-friendly solutions.",
+        "  > Always learning new technologies.",
       ],
 
       SKILLS: [
@@ -533,29 +545,63 @@ function TerminalView({
         "Computer setup, network configuration, and technical support",
       ],
 
-      PROJECTS: [
-        "Selected work coming soon...",
+      EXPERIENCE: [
+        "IT SUPPORT INTERN",
+        "Christ the Saviour Medical Center, Inc.",
+        "Feb 2026 - May 2026",
       ],
 
       STACK: [
-        "Laravel | PHP | React | JavaScript",
-        "HTML | CSS | MySQL",
+        "┌─────────────────────────────────────────────┐",
+        "│  $ cat tech_stack.cfg                       │",
+        "└─────────────────────────────────────────────┘",
+        "",
+        "  [ languages   ]  PHP · JavaScript · HTML · CSS",
+        "  [ frameworks  ]  Laravel · React",
+        "  [ database    ]  MySQL",
+        "",
+        "  ● all systems operational",
+      ],
+
+      SERVICES: [
+        "WEB DEVELOPMENT",
+        "• Responsive websites",
+        "• Frontend development",
+        "• Backend web development",
+        "• Laravel / PHP development",
+        "• MySQL database integration",
+        "• React web applications",
+        "• Website maintenance and improvements",
       ],
 
       SOCIAL: [
-        "GitHub: github.com/722stiffen",
+        "GitHub    → github.com/722stiffen",
+        "LinkedIn  → linkedin.com/in/stiffen-khrystoffer-vincent-de-castro-4b2a42303/",
+      ],
+
+      RESUME: [
+        "Opening resume.pdf...",
+        "✓ Resume ready and downloadable",
       ],
 
       LOCATION: [
-        "Philippines",
+        "  ⌖ country   : Philippines",
+        "  ◷ timezone  : GMT+8 (Asia/Manila)",
+        "  ● remote    : available worldwide",
       ],
 
       INTERESTS: [
-        "Web development and IT support",
+        "  ▸ web development",
+        "  ▸ IT support & troubleshooting",
+        "  ▸ learning new technologies",
       ],
 
       CONTACT: [
-        "decastrostiffen@gmail.com",
+        "  ● status    : available for work",
+        "  ✉ email     : decastrostiffen@gmail.com",
+        "  ⚡ response  : usually within 24h",
+        "",
+        "  Connection established. Let's build something.",
       ],
 
       HELP: [
@@ -564,12 +610,14 @@ function TerminalView({
         "  NAME      Who is this?",
         "  ABOUT     A short introduction",
         "  SKILLS    Technical toolkit",
-        "  PROJECTS  Selected work",
+        "  EXPERIENCE  Work experience",
         "  STACK     Technologies I use",
+        "  SERVICES  What I can build for you",
         "  SOCIAL    GitHub and social links",
         "  LOCATION  Where I am based",
         "  INTERESTS What I enjoy",
         "  CONTACT   Start a conversation",
+        "  RESUME    Download my resume",
         "  CLEAR     Clear the terminal",
       ],
     };
