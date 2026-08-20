@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Canvas,
   useFrame,
@@ -371,9 +371,9 @@ function GamingChair() {
   );
 }
 
-function Plant() {
+function Plant({ position = [4.5, -2.55, -2.8] }) {
   return (
-    <group position={[4.5, -2.55, -2.8]}>
+    <group position={position}>
       <mesh castShadow>
         <cylinderGeometry args={[0.5, 0.38, 0.7, 24]} />
         <meshStandardMaterial
@@ -1150,268 +1150,189 @@ function Exhibit({
 }
 
 /* =========================================================
-   MUSEUM ROOM
+   GALAXY FLOOR (museum)
 ========================================================= */
 
-function CpuDisplay() {
-  const chipRef = useRef();
-  const ringRef = useRef();
+function GalaxyStars() {
+  // Generate a spiral-galaxy point cloud once
+  const { positions, colors } = useMemo(() => {
+    const count = 1800;
+    const arms = 4;
+    const radius = 7.5;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
 
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (chipRef.current) {
-      chipRef.current.rotation.y = t * 0.5;
-      // Float within the glass case (case center ~ y=1.75)
-      chipRef.current.position.y = 1.75 + Math.sin(t * 1.2) * 0.1;
-    }
-    if (ringRef.current) {
-      ringRef.current.rotation.z = t * 1.1;
-      ringRef.current.position.y = 1.75 + Math.sin(t * 1.2) * 0.1;
-    }
-  });
+    const inner = new THREE.Color("#a855f7");
+    const outer = new THREE.Color("#22d3ee");
 
-  // Centered on the museum floor (floor top ~ y=-3.0)
+    for (let i = 0; i < count; i++) {
+      const r = Math.pow(Math.random(), 0.6) * radius;
+      const armAngle = ((i % arms) / arms) * Math.PI * 2;
+      const spin = r * 0.55;
+      const spread = (Math.random() - 0.5) * (0.5 + r * 0.06);
+
+      const angle = armAngle + spin;
+      const x = Math.cos(angle) * r + spread;
+      const z = Math.sin(angle) * r + spread;
+
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = 0.02 + Math.random() * 0.04;
+      positions[i * 3 + 2] = z;
+
+      const mixed = inner.clone().lerp(outer, r / radius);
+      colors[i * 3] = mixed.r;
+      colors[i * 3 + 1] = mixed.g;
+      colors[i * 3 + 2] = mixed.b;
+    }
+
+    return { positions, colors };
+  }, []);
+
   return (
-    <group position={[26, -3, 0]}>
-      {/* Marble-style pedestal base */}
-      <mesh position={[0, 0.3, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[1.05, 1.25, 0.6, 48]} />
+    <points position={[26, -2.98, 0]}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={positions.length / 3}
+          array={positions}
+          itemSize={3}
+        />
+        <bufferAttribute
+          attach="attributes-color"
+          count={colors.length / 3}
+          array={colors}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.08}
+        sizeAttenuation
+        vertexColors
+        transparent
+        opacity={0.9}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
+    </points>
+  );
+}
+
+function GalaxyFloor() {
+  return (
+    <group>
+      {/* Dark reflective base */}
+      <mesh position={[26, -3.1, 0]} receiveShadow>
+        <boxGeometry args={[16, 0.2, 18]} />
         <meshStandardMaterial
-          color="#0e131a"
-          metalness={0.4}
+          color="#070a14"
           roughness={0.25}
+          metalness={0.7}
         />
       </mesh>
 
-      {/* Gold trim band on the pedestal */}
-      <mesh position={[0, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.0, 0.03, 20, 64]} />
+      {/* Deep-space glow layer */}
+      <mesh position={[26, -2.99, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[16, 18]} />
         <meshStandardMaterial
-          color="#e9c46a"
-          emissive="#b8860b"
-          emissiveIntensity={1.4}
-          metalness={0.95}
-          roughness={0.18}
-          toneMapped={false}
+          color="#0a0f24"
+          emissive="#1b0f3a"
+          emissiveIntensity={0.6}
+          roughness={0.4}
+          metalness={0.5}
         />
       </mesh>
 
-      {/* Polished pedestal top plate */}
-      <mesh position={[0, 0.66, 0]} castShadow>
-        <cylinderGeometry args={[0.98, 0.98, 0.1, 48]} />
+      {/* Spiral galaxy stars */}
+      <GalaxyStars />
+    </group>
+  );
+}
+
+/* =========================================================
+   MOTIVATION FRAME (museum right wall)
+========================================================= */
+
+function MotivationFrame({ quote, author, color, position }) {
+  // Mounted on the right wall (x≈34), rotated to face into the room (-x)
+  return (
+    <group position={position} rotation={[0, -Math.PI / 2, 0]}>
+      {/* Frame */}
+      <mesh castShadow>
+        <boxGeometry args={[3.4, 2, 0.14]} />
         <meshStandardMaterial
-          color="#111a24"
-          metalness={0.85}
-          roughness={0.12}
+          color="#111827"
+          metalness={0.6}
+          roughness={0.3}
         />
       </mesh>
 
-      {/* Glowing retro 90s CPU (floating inside the glass, rotating) */}
-      <group ref={chipRef} position={[0, 1.75, 0]}>
-        {/* Ceramic chip body */}
-        <mesh castShadow>
-          <boxGeometry args={[0.85, 0.13, 0.85]} />
-          <meshStandardMaterial
-            color="#241d14"
-            emissive="#3a2a12"
-            emissiveIntensity={0.5}
-            metalness={0.35}
-            roughness={0.45}
-          />
-        </mesh>
-
-        {/* Gold heat-spreader / die window on top */}
-        <mesh position={[0, 0.08, 0]}>
-          <boxGeometry args={[0.46, 0.03, 0.46]} />
-          <meshStandardMaterial
-            color="#ffd66b"
-            emissive="#ffb020"
-            emissiveIntensity={2.2}
-            metalness={0.95}
-            roughness={0.15}
-            toneMapped={false}
-          />
-        </mesh>
-
-        {/* Glowing core */}
-        <mesh position={[0, 0.11, 0]}>
-          <boxGeometry args={[0.2, 0.02, 0.2]} />
-          <meshStandardMaterial
-            color="#7dd3fc"
-            emissive="#38bdf8"
-            emissiveIntensity={5}
-            toneMapped={false}
-          />
-        </mesh>
-
-        {/* Gold pins on all four sides (PGA style) */}
-        {["x", "z"].map((axis) =>
-          [-1, 1].map((dir) => (
-            <group key={`${axis}${dir}`}>
-              {Array.from({ length: 8 }).map((_, i) => {
-                const offset = -0.35 + i * 0.1;
-                const px = axis === "x" ? dir * 0.46 : offset;
-                const pz = axis === "z" ? dir * 0.46 : offset;
-                return (
-                  <mesh
-                    key={i}
-                    position={[px, -0.11, pz]}
-                    castShadow
-                  >
-                    <cylinderGeometry args={[0.016, 0.016, 0.13, 8]} />
-                    <meshStandardMaterial
-                      color="#e9c46a"
-                      emissive="#b8860b"
-                      emissiveIntensity={1.2}
-                      metalness={0.95}
-                      roughness={0.2}
-                    />
-                  </mesh>
-                );
-              })}
-            </group>
-          ))
-        )}
-      </group>
-
-      {/* Orbiting energy ring around the chip */}
-      <mesh ref={ringRef} position={[0, 1.75, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.68, 0.015, 12, 48]} />
+      {/* Display panel */}
+      <mesh position={[0, 0, 0.08]}>
+        <planeGeometry args={[3, 1.6]} />
         <meshStandardMaterial
-          color="#a855f7"
-          emissive="#a855f7"
+          color="#07111c"
+          emissive="#061d32"
+          emissiveIntensity={0.7}
+        />
+      </mesh>
+
+      {/* Quote text */}
+      <Text
+        position={[0, 0.2, 0.11]}
+        fontSize={0.19}
+        color="#e0f2fe"
+        anchorX="center"
+        anchorY="middle"
+        maxWidth={2.7}
+        lineHeight={1.35}
+        textAlign="center"
+      >
+        {quote}
+      </Text>
+
+      {/* Author */}
+      <Text
+        position={[0, -0.55, 0.11]}
+        fontSize={0.13}
+        color={color}
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.08}
+      >
+        {author}
+      </Text>
+
+      {/* Bottom neon accent */}
+      <mesh position={[0, -0.78, 0.1]}>
+        <boxGeometry args={[2, 0.04, 0.03]} />
+        <meshStandardMaterial
+          color={color}
+          emissive={color}
           emissiveIntensity={3}
           toneMapped={false}
         />
       </mesh>
 
-      {/* Glass protection case (sits on the pedestal, encloses the CPU) */}
-      <mesh position={[0, 1.75, 0]}>
-        <boxGeometry args={[1.5, 2.1, 1.5]} />
-        <meshPhysicalMaterial
-          color="#cdeeff"
-          transparent
-          opacity={0.1}
-          transmission={0.95}
-          thickness={0.5}
-          roughness={0.02}
-          metalness={0}
-          ior={1.45}
-          clearcoat={1}
-          clearcoatRoughness={0.05}
-        />
-      </mesh>
-
-      {/* Slim brass edge frame (vertical rails) */}
-      {[
-        [0.75, 0.75],
-        [-0.75, 0.75],
-        [0.75, -0.75],
-        [-0.75, -0.75],
-      ].map(([x, z], i) => (
-        <mesh key={i} position={[x, 1.75, z]}>
-          <boxGeometry args={[0.04, 2.1, 0.04]} />
-          <meshStandardMaterial
-            color="#e9c46a"
-            emissive="#8a6d1f"
-            emissiveIntensity={0.8}
-            metalness={0.95}
-            roughness={0.2}
-            toneMapped={false}
-          />
-        </mesh>
-      ))}
-
-      {/* Brass base rim of the glass case */}
-      <mesh position={[0, 0.73, 0]}>
-        <boxGeometry args={[1.56, 0.06, 1.56]} />
-        <meshStandardMaterial
-          color="#e9c46a"
-          emissive="#8a6d1f"
-          emissiveIntensity={0.8}
-          metalness={0.95}
-          roughness={0.2}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Elegant brass top cap */}
-      <mesh position={[0, 2.83, 0]}>
-        <boxGeometry args={[1.6, 0.08, 1.6]} />
-        <meshStandardMaterial
-          color="#e9c46a"
-          emissive="#8a6d1f"
-          emissiveIntensity={1}
-          metalness={0.95}
-          roughness={0.2}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Finial on top */}
-      <mesh position={[0, 2.95, 0]}>
-        <sphereGeometry args={[0.08, 20, 20]} />
-        <meshStandardMaterial
-          color="#ffd66b"
-          emissive="#ffb020"
-          emissiveIntensity={1.6}
-          metalness={0.95}
-          roughness={0.15}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Plaque */}
-      <Text
-        position={[0, 0.4, 1.28]}
-        rotation={[-Math.PI / 2.6, 0, 0]}
-        fontSize={0.15}
-        color="#0a1122"
-        outlineWidth={0.012}
-        outlineColor="#e9c46a"
-        anchorX="center"
-        anchorY="middle"
-        letterSpacing={0.08}
-      >
-        RETRO CPU — c. 1995
-      </Text>
-
-      {/* Spotlight from above */}
-      <spotLight
-        position={[0, 4.8, 0]}
-        angle={0.45}
-        penumbra={0.7}
-        color="#fff4e0"
-        intensity={34}
-        distance={10}
-        castShadow
-      />
-
-      {/* Inner glow light on the chip */}
       <pointLight
-        position={[0, 1.75, 0]}
-        color="#38bdf8"
-        intensity={5}
+        position={[0, 0, 0.8]}
+        color={color}
+        intensity={1}
         distance={3}
       />
     </group>
   );
 }
 
+/* =========================================================
+   MUSEUM ROOM
+========================================================= */
+
 function MuseumRoom() {
   return (
     <group>
-      {/* Floor */}
-      <mesh
-        position={[26, -3.1, 0]}
-        receiveShadow
-      >
-        <boxGeometry args={[16, 0.2, 18]} />
-        <meshStandardMaterial
-          color="#313844"
-          roughness={0.85}
-        />
-      </mesh>
+      {/* Galaxy-themed floor */}
+      <GalaxyFloor />
 
       {/* Back wall */}
       <mesh
@@ -1508,8 +1429,20 @@ function MuseumRoom() {
         position={[30.4, 0.4, -3.78]}
       />
 
-      {/* Centerpiece: glass-protected glowing 90s CPU */}
-      <CpuDisplay />
+      {/* Right-wall motivation frames (face -x, into the room) */}
+      <MotivationFrame
+        quote="First, solve the problem. Then, write the code."
+        author="— JOHN JOHNSON"
+        color="#a855f7"
+        position={[33.8, 1.6, 0]}
+      />
+
+      <MotivationFrame
+        quote="Stay hungry. Stay foolish. Keep building."
+        author="— STIFFEN"
+        color="#4ade80"
+        position={[33.8, 1.6, 4.5]}
+      />
 
       {/* Museum lights */}
       <pointLight

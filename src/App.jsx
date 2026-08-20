@@ -555,7 +555,7 @@ function TerminalView({
       ],
 
       CONTACT: [
-        "Contact details coming soon.",
+        "decastrostiffen@gmail.com",
       ],
 
       HELP: [
