@@ -10,7 +10,6 @@ import {
   Text,
 } from "@react-three/drei";
 import * as THREE from "three";
-import { LoadingScreen } from "../App";
 
 /* =========================================================
    DESKTOP
@@ -1473,14 +1472,13 @@ function MuseumRoom() {
    SCENE SWAP (Option B) — snaps camera to the active room
 ========================================================= */
 
-function CameraRig({ view }) {
+function CameraRig() {
   const { camera } = useThree();
 
   useEffect(() => {
-    const x = view === "museum" ? 26 : 0;
-    camera.position.set(x, 1.5, 9.5);
-    camera.lookAt(x, 0, 0);
-  }, [view, camera]);
+    camera.position.set(0, 1.5, 9.5);
+    camera.lookAt(0, 0, 0);
+  }, [camera]);
 
   return null;
 }
@@ -1492,41 +1490,6 @@ function CameraRig({ view }) {
 export default function DesktopScene({
   onMonitorClick,
 }) {
-  const [view, setView] = useState("desktop");
-  const [loading, setLoading] = useState(false);
-  const [loadProgress, setLoadProgress] =
-    useState(0);
-
-  // Shows the site's boot loading screen, then swaps rooms.
-  const runTransition = (nextView) => {
-    if (loading) return;
-
-    setLoading(true);
-    setLoadProgress(0);
-
-    const progressTimer = window.setInterval(() => {
-      setLoadProgress((current) =>
-        Math.min(current + 4, 100)
-      );
-    }, 55);
-
-    window.setTimeout(() => {
-      window.clearInterval(progressTimer);
-      setView(nextView);
-      setLoading(false);
-    }, 1550);
-  };
-
-  const goToMuseum = () => {
-    if (view === "museum") return;
-    runTransition("museum");
-  };
-
-  const goToDesktop = () => {
-    if (view === "desktop") return;
-    runTransition("desktop");
-  };
-
   return (
     <div style={{ width: "100%", height: "100%" }}>
     <Canvas
@@ -1559,48 +1522,23 @@ export default function DesktopScene({
         distance={8}
       />
 
-      {/* Desktop room (only when active) */}
-      {view === "desktop" && (
-        <>
-          <Room />
-          <Desk />
-          <Monitor onClick={onMonitorClick} />
-          <Keyboard />
-          <Mouse />
-          <GamingTower />
-          <GamingChair />
-
-          {/* Door to museum */}
-          <Door onClick={goToMuseum} />
-        </>
-      )}
-
-      {/* Museum room (only when active) */}
-      {view === "museum" && (
-        <>
-          <MuseumRoom />
-
-          {/* Return door */}
-          <Door
-            museum
-            onClick={goToDesktop}
-          />
-        </>
-      )}
+      <Room />
+      <Desk />
+      <Monitor onClick={onMonitorClick} />
+      <Keyboard />
+      <Mouse />
+      <GamingTower />
+      <GamingChair />
 
       {/* Snap camera to the active room */}
-      <CameraRig view={view} />
+      <CameraRig />
 
       {/* Controls */}
       <OrbitControls
         enablePan={false}
         minDistance={4}
         maxDistance={12}
-        target={
-          view === "museum"
-            ? [26, 0, 0]
-            : [0, 0, 0]
-        }
+        target={[0, 0, 0]}
         minAzimuthAngle={-Math.PI / 5}
         maxAzimuthAngle={Math.PI / 5}
         minPolarAngle={Math.PI / 2.05}
@@ -1608,79 +1546,6 @@ export default function DesktopScene({
       />
     </Canvas>
 
-    {/* Room navigation button (matches the ENTER PC control style) */}
-    <div
-      style={{
-        position: "fixed",
-        bottom: "clamp(1rem, 3vw, 2rem)",
-        left: "clamp(1rem, 3vw, 2rem)",
-        zIndex: 30,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        gap: "0.5rem",
-        fontFamily: '"Courier New", monospace',
-      }}
-    >
-      <button
-        type="button"
-        title={
-          view === "museum"
-            ? "Return to the office"
-            : "Enter the tech museum"
-        }
-        aria-label={
-          view === "museum"
-            ? "Return to the office"
-            : "Enter the tech museum"
-        }
-        onClick={
-          view === "museum" ? goToDesktop : goToMuseum
-        }
-        disabled={loading}
-        style={{
-          border:
-            view === "museum"
-              ? "1px solid #38bdf8"
-              : "1px solid #a855f7",
-          borderRadius: "6px",
-          padding: "0.7rem 1rem",
-          background: "rgba(7, 16, 24, 0.9)",
-          color:
-            view === "museum" ? "#a5f3fc" : "#e9d5ff",
-          boxShadow:
-            view === "museum"
-              ? "0 0 18px rgba(34, 211, 238, 0.25)"
-              : "0 0 18px rgba(168, 85, 247, 0.25)",
-          cursor: loading ? "wait" : "pointer",
-          opacity: loading ? 0.6 : 1,
-          font: "inherit",
-          fontWeight: 700,
-          letterSpacing: "0.08em",
-        }}
-      >
-        {view === "museum" ? "ENTER OFFICE" : "ENTER MUSEUM"}
-      </button>
-
-      <span
-        style={{
-          padding: "0.3rem 0.5rem",
-          borderRadius: "4px",
-          background: "rgba(7, 16, 24, 0.72)",
-          color: "#d1d5db",
-          fontSize: "0.7rem",
-          textAlign: "left",
-        }}
-      >
-        {view === "museum"
-          ? "Or click the office door"
-          : "Or click the door to explore"}
-      </span>
-    </div>
-
-    {loading && (
-      <LoadingScreen progress={loadProgress} />
-    )}
     </div>
   );
 }
